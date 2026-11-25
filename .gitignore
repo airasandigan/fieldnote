@@ -1,0 +1,24 @@
+# Private configuration (never commit the real file)
+config.php
+fieldnote-config/
+.env
+.env.*
+
+# Local secrets / local mail / logs
+C:/xampp/fieldnote-storage/
+fieldnote-storage/
+storage/
+*.log
+*.eml
+
+# Dependencies (PHPMailer is vendored locally for this demo)
+vendor/
+
+# Editor and OS noise
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Keep the fake template and docs
+!config.sample.php
