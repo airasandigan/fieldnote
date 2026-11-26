@@ -67,10 +67,10 @@ JavaScript is disabled.
 |---|---|
 | Username field empty | Please enter your username. |
 | Password field empty | Please enter your password. |
-| Wrong username or wrong password | Invalid username or password. |
-| Account locked (tier 1) | Too many failed attempts. Try again in 15 seconds. |
-| Account locked (tier 2) | Too many failed attempts. Try again in 30 seconds. |
-| Account locked (tier 3) | Too many failed attempts. Try again in 60 seconds. |
+| Wrong username or wrong password (unknown username) | Invalid username or password. |
+| Wrong password, first failure | Invalid username or password. 2 attempts left before a 15-second lockout. |
+| Wrong password, second failure | Invalid username or password. 1 attempt left before a 15-second lockout. |
+| Account locked | Too many failed attempts. Try again in 15 seconds. |
 | IP blocked | Too many failed attempts from this network. Try again in {seconds} seconds. |
 | OTP field not six digits | Enter the 6-digit code from the email. |
 | Wrong OTP | The code is incorrect. {n} attempts left. |

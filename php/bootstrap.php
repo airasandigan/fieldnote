@@ -85,8 +85,6 @@ function seed_params(): array
     }
 
     $tier1 = (int) config('security.lockout_tier_1', 15);
-    $tier2 = (int) config('security.lockout_tier_2', 30);
-    $tier3 = (int) config('security.lockout_tier_3', 60);
 
     $params = [
         'min_username'         => (int) config('security.min_username', 6),
@@ -96,12 +94,8 @@ function seed_params(): array
         'max_name'             => (int) config('security.max_name', 50),
         'forgot_after'         => (int) config('security.forgot_after', 2),
         'lockout_tier_1'       => $tier1,
-        'lockout_tier_2'       => $tier2,
-        'lockout_tier_3'       => $tier3,
         'lockout_tiers'        => [
             3 => $tier1,
-            6 => $tier2,
-            9 => $tier3,
         ],
         'otp_expiry_minutes'   => (int) config('security.otp_expiry_minutes', 5),
         'idle_timeout_seconds' => (int) config('security.idle_timeout_seconds', 10),

@@ -23,9 +23,11 @@
    registration OTP from the local mailbox (or real inbox) and verify.
 3. **Sign-in.** Enter username + password + CAPTCHA. Read the sign-in OTP and
    verify. Show that the dashboard opens only after the OTP.
-4. **Lockout.** Log out, fail the password three times. Show the 15-second
-   countdown, the disabled button and the “Please register here” link. Show the
-   alert email with time, IP and browser. Reload; the server still blocks.
+4. **Lockout.** Log out, fail the password once. Point out the inline message:
+   **2 attempts left** before a 15-second lockout. Fail again and show **1
+   attempt left**. Fail the third time; show the 15-second countdown, the
+   disabled button and the “Please register here” link. Show the alert email with
+   time, IP and browser. Reload; the server still blocks.
 5. **Forgot/Change Password.** Point out the permanent **I forgot my password**
    link (after two failures it becomes “Forgot Password? Reset Here”). Identify
    the account, answer one of the three chosen questions, enter the reset OTP,

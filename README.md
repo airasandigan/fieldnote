@@ -109,9 +109,7 @@ These exact class-wide values are used everywhere and are configured in
 | Max password length | **64** |
 | Max length of each name field | **50** |
 | Failed log-ins before “Forgot Password?” appears | **2** |
-| Lockout tier 1 (after 3 failures) | **15 seconds** |
-| Lockout tier 2 (after 3 more failures) | **30 seconds** |
-| Lockout tier 3 (after 3 more failures) | **60 seconds** |
+| Lockout (after 3 failures) | **15 seconds** |
 | OTP expiry | **5 minutes** |
 | Idle session timeout | **10 seconds** |
 | IP block threshold (failures in 10 minutes, any account) | **10** |
@@ -183,10 +181,15 @@ The complete proposal is in `docs/System_Proposal.md`.
 ### Sign-in and lockout
 - Two steps: password + CAPTCHA, then email OTP. No session is created before
   the OTP is accepted.
-- Identical “Invalid username or password.” message for a wrong username and a
-  wrong password.
-- Progressive lockout at 3, 6 and 9 consecutive failures: **15 / 30 / 60
-  seconds**. The countdown is visible and server-enforced.
+- Wrong credentials return **“Invalid username or password.”** Unknown usernames
+  get only that message. For an existing account it adds the remaining count:
+  **“2 attempts left before a 15-second lockout.”** after the first failure and
+  **“1 attempt left…”** after the second.
+- Lockout after **3 consecutive failures** for **15 seconds**. When the lockout
+  expires, the counter resets and the user gets three fresh attempts.
+- The remaining count appears inline with the error after each failure:
+  **“2 attempts left”**, then **“1 attempt left”**; the third failure locks the
+  account.
 - Both the Log-in button and the “Please register here” link are disabled while
   locked.
 - The sign-in page always shows **“I forgot my password”**. After **2** failures
@@ -204,7 +207,7 @@ The complete proposal is in `docs/System_Proposal.md`.
 - The OTP step cannot be skipped by typing a URL.
 
 ### Alerts and recovery
-- Alert email at lockout tiers 1, 2 and 3, once per tier.
+- Alert email when the account is locked after 3 failed attempts.
 - Alert email after a successful password change.
 - Alert content: attempts, PHT date/time, IP, browser/device, reset link. Never
   the attempted or real password.
@@ -338,8 +341,10 @@ The script is CLI-only and is also blocked from the browser by `.htaccess`.
 2. Pick three different security questions and complete registration. Enter the
    registration OTP from the local mailbox (or real inbox).
 3. Sign in with password + CAPTCHA, then the email OTP.
-4. Fail the password three times; show the **15-second** countdown and the alert
-   email. Reload to show the lockout is still enforced.
+4. Fail the password once; show the inline message with **2 attempts left**.
+   Fail again; show **1 attempt left**. Fail the third time; show the
+   **15-second** countdown and the alert email. Reload to show the lockout is
+   still enforced.
 5. Show the Forgot Password link after **2** failures.
 6. Recover the account with one of the three chosen questions and the reset OTP;
    open Change Password, show `Mismatch Password.`, then change successfully.

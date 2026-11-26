@@ -24,8 +24,6 @@ return [
         'max_name'             => 50,
         'forgot_after'         => 2,
         'lockout_tier_1'       => 15,
-        'lockout_tier_2'       => 30,
-        'lockout_tier_3'       => 60,
         'otp_expiry_minutes'   => 5,
         'idle_timeout_seconds' => 10,
         'ip_block_threshold'   => 10,

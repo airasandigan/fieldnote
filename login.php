@@ -15,6 +15,7 @@ $fieldErrors = [];
 $ipRemaining = ip_block_remaining(client_ip());
 $lockoutRemaining = 0;
 $lockedUsername = '';
+$attemptInfo = null;
 
 if (is_post() && $ipRemaining <= 0) {
     verify_csrf(trim(post('username')) !== '' ? trim(post('username')) : (string) ($_SESSION['_pending_login_username'] ?? ''));
@@ -113,6 +114,13 @@ if (is_post() && $ipRemaining <= 0) {
             if ($user !== null) {
                 $lockoutRemaining = account_lockout_remaining($user);
 
+                // The 15-second lockout has expired: allow three fresh attempts.
+                if ($lockoutRemaining <= 0 && !empty($user['locked_until'])) {
+                    reset_expired_lockout((string) $user['user_id']);
+                    $user['failed_attempts'] = 0;
+                    $user['locked_until'] = null;
+                }
+
                 if ($lockoutRemaining > 0) {
                     $lockedUsername = (string) $user['username'];
                     $loginUsername = (string) $user['username'];
@@ -148,7 +156,37 @@ if (is_post() && $ipRemaining <= 0) {
                         $ipRemaining = ip_block_remaining(client_ip());
                     }
 
+                    // Warn when this failure leaves only one attempt before the
+                    // 3-attempt lockout.
+                    if (
+                        $user !== null
+                        && $ipRemaining <= 0
+                        && (int) $result['lockout_remaining'] <= 0
+                    ) {
+                        $tiers = seed_params()['lockout_tiers'];
+                        ksort($tiers);
+                        $attemptsNow = (int) $result['attempts'];
+
+                        foreach ($tiers as $threshold => $seconds) {
+                            if ($attemptsNow < (int) $threshold) {
+                                $attemptInfo = [
+                                    'attempts'  => $attemptsNow,
+                                    'threshold' => (int) $threshold,
+                                    'seconds'   => (int) $seconds,
+                                    'left'      => (int) $threshold - $attemptsNow,
+                                ];
+                                break;
+                            }
+                        }
+                    }
+
                     $error = 'Invalid username or password.';
+
+                    if ($attemptInfo !== null) {
+                        $left = (int) $attemptInfo['left'];
+                        $error .= ' ' . $left . ($left === 1 ? ' attempt left' : ' attempts left')
+                            . ' before a ' . (int) $attemptInfo['seconds'] . '-second lockout.';
+                    }
                 } elseif ((int) $user['is_verified'] !== 1) {
                     $_SESSION['_pending_verify_id'] = $user['user_id'];
                     $_SESSION['_pending_verify_username'] = $user['username'];

@@ -29,7 +29,7 @@ function log_event(string $eventType, ?string $usernameTyped, int|string|null $u
 
 /**
  * Records one failed sign-in (wrong username OR wrong password), applies the
- * progressive account lockout and the per-IP threshold, and sends the owner
+ * 3-attempt account lockout and the per-IP threshold, and sends the owner
  * alerts. The caller must show only "Invalid username or password." to the
  * person making the attempt.
  *
@@ -67,32 +67,31 @@ function record_failed_login(?array $user, string $usernameTyped, string $reason
     $tier = 0;
     $lockedUntil = null;
 
-    if (isset($tiers[$attempts])) {
-        // The array key is the number of consecutive failures: 3, 6 or 9.
-        $tier = match ($attempts) {
-            3 => 1,
-            6 => 2,
-            9 => 3,
-            default => 0,
-        };
-        $seconds = (int) $tiers[$attempts];
+    // One policy only: after 3 failures the account is locked for 15 seconds.
+    // Once the lockout expires, the counter is reset so the user gets three
+    // fresh attempts.
+    $threshold = (int) array_key_first($tiers);
+    $seconds = (int) ($tiers[$threshold] ?? 0);
+
+    if ($threshold > 0 && $attempts >= $threshold) {
+        $tier = 1;
         $lockedUntil = date('Y-m-d H:i:s', time() + $seconds);
 
         $stmt = db()->prepare('UPDATE users SET locked_until = ? WHERE user_id = ?');
         $stmt->execute([$lockedUntil, $userId]);
 
         log_event(
-            'LOCKOUT_TIER_' . $tier,
+            'LOCKOUT_TIER_1',
             $usernameTyped,
             $userId,
             sprintf('%d consecutive failures; account locked for %d seconds.', $attempts, $seconds)
         );
 
-        if ($alertTier < $tier) {
-            $sent = send_lockout_alert($user, $tier, $attempts);
+        if ($alertTier < 1) {
+            $sent = send_lockout_alert($user, $attempts);
             if ($sent) {
-                $stmt = db()->prepare('UPDATE users SET alert_tier = ? WHERE user_id = ?');
-                $stmt->execute([$tier, $userId]);
+                $stmt = db()->prepare('UPDATE users SET alert_tier = 1 WHERE user_id = ?');
+                $stmt->execute([$userId]);
             }
         }
     }
@@ -119,6 +118,20 @@ function reset_login_failures(string $userId): void
     $stmt->execute([$userId]);
 }
 
+/**
+ * After the 15-second lockout expires, give the account three fresh attempts.
+ * The alert tier is kept so the owner is not emailed again for the same tier.
+ */
+function reset_expired_lockout(string $userId): void
+{
+    $stmt = db()->prepare(
+        'UPDATE users
+         SET failed_attempts = 0, locked_until = NULL
+         WHERE user_id = ?'
+    );
+    $stmt->execute([$userId]);
+}
+
 function account_lockout_remaining(array $user): int
 {
     if (empty($user['locked_until'])) {
@@ -128,7 +141,7 @@ function account_lockout_remaining(array $user): int
     return max(0, (int) strtotime((string) $user['locked_until']) - time());
 }
 
-function send_lockout_alert(array $user, int $tier, int $failures): bool
+function send_lockout_alert(array $user, int $failures): bool
 {
     $subject = 'Failed sign-in attempts on your account';
     $when = date('F j, Y g:i A') . ' PHT';
@@ -137,7 +150,7 @@ function send_lockout_alert(array $user, int $tier, int $failures): bool
     $resetLink = APP_BASE_URL . '/forgot_password.php';
 
     $text = "Fieldnote security alert\n\n"
-        . "Your account ({$user['username']}) reached lockout tier {$tier} after {$failures} consecutive failed sign-in attempts.\n\n"
+        . "Your account ({$user['username']}) reached the lockout limit after {$failures} consecutive failed sign-in attempts.\n\n"
         . "Date and time: {$when}\n"
         . "IP address: {$ip}\n"
         . "Browser/device: {$agent}\n\n"
@@ -145,7 +158,7 @@ function send_lockout_alert(array $user, int $tier, int $failures): bool
         . "For your safety, this message never contains the attempted password or your real password.";
 
     $html = '<p><strong>Fieldnote security alert</strong></p>'
-        . '<p>Your account (' . e((string) $user['username']) . ') reached <strong>lockout tier ' . $tier . '</strong> after '
+        . '<p>Your account (' . e((string) $user['username']) . ') reached <strong>the lockout limit</strong> after '
         . $failures . ' consecutive failed sign-in attempts.</p>'
         . '<ul>'
         . '<li>Date and time: ' . e($when) . '</li>'
@@ -161,7 +174,7 @@ function send_lockout_alert(array $user, int $tier, int $failures): bool
             'ALERT_EMAIL_SENT',
             (string) $user['username'],
             (string) $user['user_id'],
-            "Lockout tier {$tier} alert emailed to the account owner."
+            'Lockout alert emailed to the account owner.'
         );
     } else {
         error_log('Lockout alert email could not be sent for ' . $user['username']);

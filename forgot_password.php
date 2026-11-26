@@ -93,6 +93,12 @@ if (is_post() && $ipRemaining <= 0) {
         } else {
             $lockoutRemaining = account_lockout_remaining($resetUser);
 
+            if ($lockoutRemaining <= 0 && !empty($resetUser['locked_until'])) {
+                reset_expired_lockout((string) $resetUser['user_id']);
+                $resetUser['failed_attempts'] = 0;
+                $resetUser['locked_until'] = null;
+            }
+
             if ($lockoutRemaining > 0) {
                 $error = 'Too many failed attempts. Try again in ' . $lockoutRemaining . ' seconds.';
             } else {

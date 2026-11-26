@@ -53,7 +53,7 @@ ______________________________________________________________
 **What I built this week**
 
 - Two-step sign-in with OTP.
-- Progressive lockout and alert emails.
+- Lockout after three failed attempts and alert emails.
 - Forgot Password, Change Password and password history.
 - Activity log recording.
 

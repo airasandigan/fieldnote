@@ -9,7 +9,7 @@ Run every test before the demo. The last column records the result in this build
 | ☐ | Enter `juan` as First Name or a birthdate under 18. Accepted? | No | Name and birthdate errors appear under their own fields. |
 | ☐ | Register with `Password123` (no special character). Accepted? | No | “Password must include at least one special character.” |
 | ☐ | Fail log-in 3 times, reload, clear cookies and re-enable the button. Can you get in? | No | Lockout is stored in `users.locked_until`; server checks it before the password. |
-| ☐ | Did the alert email arrive, with time, IP and browser? | Yes | Tier 1 alert delivered to the local mailbox with PHT time, IP and user agent. |
+| ☐ | Did the alert email arrive, with time, IP and browser? | Yes | Lockout alert delivered to the local mailbox with PHT time, IP and user agent. |
 | ☐ | At the OTP step, type your user page’s URL. Does it open? | No | No session is created before OTP; protected pages redirect to login. |
 | ☐ | Type the Change Password URL directly. Does it open? | No | Returns 403 without the verified reset session. |
 | ☐ | Enter a wrong OTP 3 times, then the right one. Does the right one work? | No | OTP row is consumed after three wrong attempts; correct code is rejected. |
@@ -24,7 +24,7 @@ Run every test before the demo. The last column records the result in this build
 | ☐ | Open `scripts/monitor.php` in the browser. Does it run? | No | 404; the file is also CLI-only. |
 | ☐ | Is there any button or code path that edits or deletes a log row? | No | No app path; MySQL triggers reject UPDATE/DELETE. |
 | ☐ | Search your Git history for your passwords and keys. Found? | No | Real config is outside the web root; `.gitignore` excludes it. |
-| ☐ | Does the countdown match the fixed seconds exactly? | Yes | Tier 1 showed 15 seconds; the configuration uses 30 and 60 for tiers 2 and 3. |
+| ☐ | Does the countdown match the fixed seconds exactly? | Yes | Lockout shows 15 seconds exactly; the configuration is one 3-attempt lockout. |
 
 ## Extra checks
 
@@ -32,7 +32,8 @@ Run every test before the demo. The last column records the result in this build
 - [x] Registration wizard shows Personal → Account → Questions → Finish; CAPTCHA and Privacy Notice are on the last step.
 - [x] Continue blocks an invalid step; a server error re-opens the step that contains it.
 - [x] CAPTCHA is verified on the server; a wrong CAPTCHA does not increment the password failure counter.
-- [x] Lockout tiers trigger at 3, 6 and 9 failures; alerts are once per tier.
+- [x] Lockout triggers at 3 consecutive failures for 15 seconds; the counter resets after the lockout expires.
+- [x] The inline error adds “2 attempts left…” after the first failure and “1 attempt left…” after the second.
 - [x] IP threshold blocks after 10 failures in 10 minutes.
 - [x] Webcam/microphone permissions denied by `Permissions-Policy`.
 - [x] `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff` on every page.

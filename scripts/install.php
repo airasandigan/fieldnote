@@ -400,7 +400,7 @@ $seedEvent('ACCOUNT_VERIFIED', 'jdelacruz', $juanId, '203.0.113.10', 'Registrati
 $seedEvent('LOGIN_SUCCESS', 'jdelacruz', $juanId, '203.0.113.10', 'Password and OTP both correct; session created.', $at('-10 minutes'));
 $seedEvent('LOGIN_FAILED', 'jdelacruz', $juanId, '198.51.100.7', 'Invalid username or password.', $at('-20 minutes'));
 $seedEvent('LOCKOUT_TIER_1', 'jdelacruz', $juanId, '198.51.100.7', '3 consecutive failures; account locked for ' . seed_param('lockout_tier_1') . ' seconds.', $at('-19 minutes'));
-$seedEvent('ALERT_EMAIL_SENT', 'jdelacruz', $juanId, '198.51.100.7', 'Lockout tier 1 alert emailed to the account owner.', $at('-19 minutes'));
+$seedEvent('ALERT_EMAIL_SENT', 'jdelacruz', $juanId, '198.51.100.7', 'Lockout alert emailed to the account owner.', $at('-19 minutes'));
 $seedEvent('OTP_SENT', 'jdelacruz', $juanId, '203.0.113.10', 'Your log-in code sent; expires in ' . seed_param('otp_expiry_minutes') . ' minutes.', $at('-16 minutes'));
 $seedEvent('OTP_FAILED', 'mreyes01', $mariaId, '172.16.5.9', 'Login OTP failed: incorrect code.', $at('-15 minutes'));
 $seedEvent('RESET_REQUESTED', 'jdelacruz', $juanId, '203.0.113.10', 'Forgot Password started.', $at('-12 minutes'));

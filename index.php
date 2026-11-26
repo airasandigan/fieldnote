@@ -38,7 +38,7 @@ render_page_start('Home', 'home');
         <p>
             Fieldnote stores personal information and private journal entries.
             Accounts are protected by registration validation, email
-            verification, progressive lockout, IP blocking, security alerts and
+            verification, a 3-attempt lockout, IP blocking, security alerts and
             an append-only activity log.
         </p>
         <div class="hero-stats">
