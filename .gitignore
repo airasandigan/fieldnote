@@ -11,6 +11,9 @@ storage/
 *.log
 *.eml
 
+# Database snapshot with real account data
+sql/notefield_dump.sql
+
 # Dependencies (PHPMailer is vendored locally for this demo)
 vendor/
 
